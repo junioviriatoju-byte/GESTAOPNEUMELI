@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Pneus - Inspeções</title>
+
+    <style>
+        /* ====== ESTILO GERAL ====== */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6fc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0d47a1; /* azul royal */
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .subtitulo-meta {
+            text-align: center;
+            color: #333;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .subtitulo-meta strong {
+            color: #0d47a1;
+        }
+
+        /* ====== NAV TABS ====== */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .nav-btn.ativo {
+            background-color: #0d47a1;
+            color: #fff;
+        }
+
+        /* ====== CARDS ====== */
+        .card {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.12);
+            margin-bottom: 18px;
+            border-left: 6px solid #0d47a1;
+        }
+
+        .titulo-setor {
+            color: #0d47a1;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 6px;
+            color: #0d47a1;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #b5c7e3;
+            margin-top: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .badge-posicao {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .badge-traseiro {
+            background-color: #fff3cd;
+            color: #b38700;
+        }
+
+        .badge-estepe {
+            background-color: #e8eaf6;
+            color: #1a237e;
+        }
+
+        /* ====== FILTROS ====== */
+        .filtro-placa {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .filtro-placa input {
+            max-width: 220px;
+        }
+
+        .filtro-placa select {
+            max-width: 160px;
+        }
+
+        .botao-filtrar,
+        .botao-salvar,
+        .botao-exportar {
+            background-color: #0d47a1;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .botao-filtrar:hover,
+        .botao-salvar:hover,
+        .botao-exportar:hover {
+            background-color: #003c8c;
+        }
+
+        .info-resultado {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
+        }
+
+        .acao-pneu {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #0d47a1;
+        }
+
+        .acao-pneu.alerta {
+            color: #c62828;
+        }
+
+        /* ====== TABELAS ====== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            border: 1px solid #d0d7e6;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        table th {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f7f9ff;
+        }
+
+        .texto-centro {
+            text-align: center;
+        }
+
+        /* ====== SEÇÕES ====== */
+        section {
+            display: none;
+        }
+
+        section.ativo {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .campo-outro {
+            display: none;
+            margin-top: 6px;
+        }
+
+        /* ====== LOGIN MODAL ====== */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            width: 300px;
+            text-align: center;
+        }
+        .modal-content input {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>GESTÃO DE PNEUS</h1>
+    <div class="subtitulo-meta">
+        <strong>Meta:</strong> todas as placas cadastradas devem ser inspecionadas no mínimo
+        <strong>1 vez por mês</strong>, com aderência controlada por operação.
+    </div>
+
+    <!-- NAV -->
+    <div class="nav-tabs">
+        <button class="nav-btn ativo" onclick="mudarPagina('lancamento', this)">Lançamento de Inspeção</button>
+        <button class="nav-btn" onclick="mudarPagina('aderencia', this)">Aderência por Operação</button>
+        <button class="nav-btn" onclick="mudarPagina('acoes', this)">Ações Necessárias</button>
+    </div>
+
+    <!-- ========== PÁGINA 1: LANÇAMENTO ========== -->
+    <section id="sec-lancamento" class="ativo">
+        <!-- FILTRO DE PLACA / OPERAÇÃO -->
+        <div class="card">
+            <div class="titulo-setor">Filtro de Placa / Operação</div>
+            <div class="filtro-placa">
+                <input type="text" id="filtroPlaca" placeholder="Digite parte da placa..." />
+                <select id="filtroOperacao">
+                    <option value="">Todas operações</option>
+                    <option value="SMG01">SMG01</option>
+                    <option value="SMG08">SMG08</option>
+                    <option value="SMG09">SMG09</option>
+                    <option value="SMG15">SMG15</option>
+                </select>
+                <button class="botao-filtrar" type="button" onclick="filtrarPlaca()">Filtrar</button>
+                <button class="botao-filtrar" type="button" onclick="limparFiltro()">Limpar</button>
+            </div>
+            <div class="info-resultado" id="infoResultado"></div>
+        </div>
+
+        <!-- DADOS DO VEÍCULO -->
+        <div class="card">
+            <div class="titulo-setor">Dados do Veículo</div>
+            <div class="grid-2">
+                <div>
+                    <label for="placaSelect">Placa / Veículo</label>
+                    <select id="placaSelect"></select>
+                </div>
+                <div>
+                    <label for="filial">Filial / Operação</label>
+                    <input type="text" id="filial" placeholder="Será preenchido automaticamente pela placa" />
+                </div>
+                <div>
+                    <label for="data">Data</label>
+                    <input type="date" id="data" />
+                </div>
+                <div>
+                    <label for="kmAtual">KM Atual</label>
+                    <input type="number" id="kmAtual" placeholder="Ex: 125000" />
+                </div>
+                <div>
+                    <label for="pressaoRec">Pressão Recomendada (PSI)</label>
+                    <input type="number" id="pressaoRec" placeholder="Ex: 32, 34..." />
+                </div>
+                <div>
+                    <label for="obsGerais">Observações Gerais</label>
+                    <textarea id="obsGerais" placeholder="Observações da inspeção (opcional)"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGRAS DE AÇÃO -->
+        <div class="card">
+            <div class="titulo-setor">Regras Automáticas de Ação</div>
+            <ul style="font-size: 13px; color:#333; padding-left:18px; margin-top:0;">
+                <li>Pressão <strong>abaixo de 30 psi</strong>: calibrar imediatamente.</li>
+                <li>Pressão <strong>acima de 38 psi</strong>: ajustar para faixa recomendada.</li>
+                <li><strong>Sulco menor que 2,5 mm</strong>: remoção imediata do pneu para substituição/análise.</li>
+                <li>Regras válidas para todos os pneus, incluindo o <strong>estepe</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- PNEUS -->
+        <div class="card">
+            <div class="titulo-setor">Pneus em Inspeção (inclui Estepe)</div>
+
+            <div class="grid-4">
+                <!-- D.E -->
+                <div class="pneu-card" data-pneu="DE">
+                    <span class="badge-posicao">D.E - Dianteiro Esquerdo</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" placeholder="Ex: 12.5" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" placeholder="Ex: 32" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" placeholder="Localização interna pneu" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+                <!-- D.D -->
+                <div class="pneu-card" data-pneu="DD">
+                    <span class="badge-posicao">D.D - Dianteiro Direito</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+                <!-- T.E -->
+                <div class="pneu-card" data-pneu="TE">
+                    <span class="badge-posicao badge-traseiro">T.E - Traseiro Esquerdo</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+                <!-- T.D -->
+                <div class="pneu-card" data-pneu="TD">
+                    <span class="badge-posicao badge-traseiro">T.D - Traseiro Direito</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+                <!-- ESTEPE -->
+                <div class="pneu-card" data-pneu="ESTEPE">
+                    <span class="badge-posicao badge-estepe">ESTEPE</span>
+                    <label>Marca</label>
+                    <select class="marca-select">
+                        <option value="">Selecione</option>
+                    </select>
+
+                    <label>Marca (se OUTROS)</label>
+                    <input type="text" class="marca-outro campo-outro" placeholder="Digite a marca" />
+
+                    <label>Modelo / Tipo</label>
+                    <select class="modelo-select">
+                        <option value="">Selecione a marca primeiro</option>
+                    </select>
+
+                    <label>Modelo (se OUTROS)</label>
+                    <input type="text" class="modelo-outro campo-outro" placeholder="Digite o modelo/tipo" />
+
+                    <label>DOT (manual)</label>
+                    <input type="text" placeholder="Ex: 3423" />
+
+                    <label>Sulco (mm)</label>
+                    <input type="number" step="0.1" class="sulco-input" />
+
+                    <label>Pressão Medida (PSI)</label>
+                    <input type="number" class="pressao-input" />
+
+                    <label>Avaria</label>
+                    <select>
+                        <option>Sem avaria</option>
+                        <option>Corte lateral</option>
+                        <option>Bolha</option>
+                        <option>Impacto</option>
+                        <option>Outro</option>
+                    </select>
+
+                    <label>LIP (opcional)</label>
+                    <input type="text" />
+
+                    <div class="acao-pneu"></div>
+                </div>
+
+            </div>
+
+            <div style="margin-top:14px; text-align:right; display:flex; gap:8px; justify-content:flex-end;">
+                <button type="button" class="botao-exportar" onclick="exportarCSV()">Exportar CSV</button>
+                <button type="button" class="botao-salvar" onclick="salvarInspecao()">Salvar Inspeção</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PÁGINA 2: ADERÊNCIA POR OPERAÇÃO ========== -->
+    <section id="sec-aderencia">
+        <div class="card">
+            <div class="titulo-setor">Aderência de Inspeção por Operação</div>
+            <p style="font-size:13px;margin-top:0;">
+                Selecione um mês já finalizado para verificar se todas as placas da base foram inspecionadas
+                pelo menos uma vez.
+            </p>
+            <div class="filtro-placa">
+                <label style="margin-top:0;">
+                    Mês de referência:
+                    <input type="month" id="mesFiltroAderencia" />
+                </label>
+                <button class="botao-filtrar" type="button" onclick="atualizarTabelaAderencia()">Aplicar</button>
+            </div>
+
+            <!-- GRÁFICOS -->
+            <div class="grid-2" style="margin-top:10px; gap:20px;">
+                <div>
+                    <canvas id="graficoAderenciaGeral"></canvas>
+                </div>
+                <div>
+                    <canvas id="graficoAderenciaPorOperacao"></canvas>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Operação</th>
+                        <th>Placas na base</th>
+                        <th>Placas inspecionadas no mês</th>
+                        <th>Aderência (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyAderencia">
+                    <tr><td colspan="4" class="texto-centro">Nenhum dado de inspeção lançado ainda.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ========== PÁGINA 3: AÇÕES NECESSÁRIAS ========== -->
+    <section id="sec-acoes">
+        <div class="card">
+            <div class="titulo-setor">Ações Necessárias (Pressão / Sulco / Eixo)</div>
+            <p style="font-size:13px;margin-top:0;">
+                Aqui aparecem apenas os pneus que, após o lançamento, ficaram <strong>fora dos limites</strong>
+                (pressão &lt; 30 psi, &gt; 38 psi, sulco &lt; 2,5 mm,
+                <strong>pneus desemparelhados</strong> ou <strong>desgaste irregular</strong> no mesmo eixo).
+            </p>
+            <div class="filtro-placa">
+                <label style="margin-top:0;">
+                    Mês:
+                    <input type="month" id="mesFiltroAcoes" />
+                </label>
+                <button class="botao-filtrar" type="button" onclick="atualizarTabelaAcoes()">Aplicar</button>
+            </div>
+
+            <!-- RESUMO POR PLACA -->
+            <h4 style="margin-top:10px;">Placas com ações necessárias</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Placa</th>
+                        <th>Operação</th>
+                        <th>Pneus com ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyAcoesPlacas">
+                    <tr><td colspan="3" class="texto-centro">Nenhuma inspeção com ação necessária até o momento.</td></tr>
+                </tbody>
+            </table>
+
+            <!-- DETALHES DA PLACA CLICADA -->
+            <h3 id="tituloDetalheAcoes" style="margin-top:20px; display:none;"></h3>
+            <table id="tabelaAcoesDetalhes" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Placa</th>
+                        <th>Operação</th>
+                        <th>Posição</th>
+                        <th>Pressão (psi)</th>
+                        <th>Sulco (mm)</th>
+                        <th>Ação Necessária</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyAcoesDetalhes"></tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h3>Login</h3>
+        <input type="text" id="loginUser" placeholder="Usuário" />
+        <input type="password" id="loginPass" placeholder="Senha" />
+        <button onclick="fazerLogin()">Entrar</button>
+        <p id="loginError" style="color:red; display:none;">Usuário ou senha incorretos.</p>
+    </div>
+</div>
+
+<!-- Chart.js para os gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- ========== SCRIPT JS ========== -->
+<script>
+    /* ====== CONTROLE DE PÁGINAS ====== */
+    function mudarPagina(pagina, botao) {
+        // Verifica se a aba requer login
+        if (pagina !== "lancamento" && !usuarioLogado) {
+            document.getElementById("loginModal").style.display = "flex";
+            return;
+        }
+
+        document.querySelectorAll("section").forEach(sec => {
+            sec.classList.remove("ativo");
+        });
+        document.getElementById("sec-" + pagina).classList.add("ativo");
+
+        document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("ativo"));
+        botao.classList.add("ativo");
+    }
+
+    /* ====== LOGIN SIMPLES ====== */
+    let usuarioLogado = false;
+    const USUARIO = "gestaopneus";
+    const SENHA   = "EN@2025";
+
+    function fazerLogin() {
+        const user = document.getElementById("loginUser").value;
+        const pass = document.getElementById("loginPass").value;
+        if (user === USUARIO && pass === SENHA) {
+            usuarioLogado = true;
+            document.getElementById("loginModal").style.display = "none";
+            // redireciona para a aba que o usuário tentou acessar (mantém o padrão de "aderencia")
+            mudarPagina("aderencia", document.querySelector('.nav-btn[onclick*="aderencia"]'));
+        } else {
+            document.getElementById("loginError").style.display = "block";
+        }
+    }
+
+    /* ====== CATÁLOGO DE MARCAS E MODELOS ====== */
+    const catalogoPneus = {
+        "XBRI": ["FASTWAY"],
+        "Goodyear": ["KELLY", "TOURING"],
+        "Pirelli": ["Cinturato"]
+        // NOTA: não incluir "OUTROS" aqui; será adicionado dinamicamente aos selects
+    };
+
+    // e-mail dos responsáveis pela manutenção (ajuste aqui)
+    const EMAIL_RESPONSAVEIS = "manutencao@empresa.com.br";
+
+    function configurarCombosPneus() {
+        document.querySelectorAll(".pneu-card").forEach(card => {
+            const marcaSel  = card.querySelector(".marca-select");
+            const modeloSel = card.querySelector(".modelo-select");
+            const marcaOutroInput = card.querySelector(".marca-outro");
+            const modeloOutroInput = card.querySelector(".modelo-outro");
+
+            // Preenche marcas
+            marcaSel.innerHTML = "";
+            let optDefaultMarca = document.createElement("option");
+            optDefaultMarca.value = "";
+            optDefaultMarca.textContent = "Selecione";
+            marcaSel.appendChild(optDefaultMarca);
+
+            Object.keys(catalogoPneus).forEach(marca => {
+                const opt = document.createElement("option");
+                opt.value = marca;
+                opt.textContent = marca;
+                marcaSel.appendChild(opt);
+            });
+
+            // adiciona opção OUTROS no final
+            const optOutros = document.createElement("option");
+            optOutros.value = "OUTROS";
+            optOutros.textContent = "OUTROS";
+            marcaSel.appendChild(optOutros);
+
+            // Quando mudar a marca, atualiza os modelos
+            marcaSel.addEventListener("change", () => {
+                const marca = marcaSel.value;
+                modeloSel.innerHTML = "";
+
+                // esconder campos "outro" por padrão
+                if (marcaOutroInput) marcaOutroInput.style.display = "none";
+                if (modeloOutroInput) modeloOutroInput.style.display = "none";
+
+                if (!marca) {
+                    const opt = document.createElement("option");
+                    opt.value = "";
+                    opt.textContent = "Selecione a marca primeiro";
+                    modeloSel.appendChild(opt);
+                    return;
+                }
+
+                if (marca === "OUTROS") {
+                    // quando OUTROS: modelo também pode ser OUTROS + mostrar inputs
+                    const optDefaultModelo = document.createElement("option");
+                    optDefaultModelo.value = "";
+                    optDefaultModelo.textContent = "Selecione (ou escreva abaixo)";
+                    modeloSel.appendChild(optDefaultModelo);
+
+                    const optModelOutros = document.createElement("option");
+                    optModelOutros.value = "OUTROS";
+                    optModelOutros.textContent = "OUTROS";
+                    modeloSel.appendChild(optModelOutros);
+
+                    // mostra inputs para marca/modelo livre
+                    if (marcaOutroInput) marcaOutroInput.style.display = "block";
+                    if (modeloOutroInput) modeloOutroInput.style.display = "block";
+                    return;
+                }
+
+                // marca conhecida: preencher modelos e adicionar opção OUTROS também
+                const optDefaultModelo = document.createElement("option");
+                optDefaultModelo.value = "";
+                optDefaultModelo.textContent = "Selecione";
+                modeloSel.appendChild(optDefaultModelo);
+
+                catalogoPneus[marca].forEach(modelo => {
+                    const opt = document.createElement("option");
+                    opt.value = modelo;
+                    opt.textContent = modelo;
+                    modeloSel.appendChild(opt);
+                });
+
+                // opção OUTROS no modelo
+                const optModeloOutros = document.createElement("option");
+                optModeloOutros.value = "OUTROS";
+                optModeloOutros.textContent = "OUTROS";
+                modeloSel.appendChild(optModeloOutros);
+            });
+
+            // Quando mudar o select de modelo, exibe campo se OUTROS selecionado
+            modeloSel.addEventListener("change", () => {
+                const val = modeloSel.value;
+                if (modeloOutroInput) {
+                    modeloOutroInput.style.display = (val === "OUTROS") ? "block" : "none";
+                }
+            });
+
+            // Estado inicial do combo de modelos
+            const optIni = document.createElement("option");
+            optIni.value = "";
+            optIni.textContent = "Selecione a marca primeiro";
+            modeloSel.innerHTML = "";
+            modeloSel.appendChild(optIni);
+
+            // garantir que inputs "outro" iniciem ocultos
+            if (marcaOutroInput) marcaOutroInput.style.display = "none";
+            if (modeloOutroInput) modeloOutroInput.style.display = "none";
+        });
+    }
+
+    /* ====== GRÁFICOS DE ADERÊNCIA ====== */
+    let chartAderenciaGeral = null;
+    let chartAderenciaPorOperacao = null;
+
+    function atualizarGraficosAderencia(totalBase, totalInspecionadas, ops, aderenciasArray) {
+        const ctxGeral = document.getElementById("graficoAderenciaGeral").getContext("2d");
+        const ctxOp    = document.getElementById("graficoAderenciaPorOperacao").getContext("2d");
+
+        const naoInspecionadas = Math.max(totalBase - totalInspecionadas, 0);
+
+        if (chartAderenciaGeral) chartAderenciaGeral.destroy();
+        if (chartAderenciaPorOperacao) chartAderenciaPorOperacao.destroy();
+
+        // Donut geral
+        chartAderenciaGeral = new Chart(ctxGeral, {
+            type: "doughnut",
+            data: {
+                labels: ["Placas inspecionadas", "Placas não inspecionadas"],
+                datasets: [{
+                    data: [totalInspecionadas, naoInspecionadas]
+                }]
+            },
+            options: {
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Aderência Geral de Inspeção (Placas)"
+                    },
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+
+        // Barra por operação
+        chartAderenciaPorOperacao = new Chart(ctxOp, {
+            type: "bar",
+            data: {
+                labels: ops,
+                datasets: [{
+                    label: "% Aderência",
+                    data: aderenciasArray
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Aderência por Operação (%)"
+                    },
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    /* ====== BASE DE PLACAS + OPERAÇÃO ====== */
+    const basePlacas = [
+        {placa:"TCW6J55",operacao:"SMG09"},
+        {placa:"TCX5J83",operacao:"SMG09"},
+        {placa:"TCX5J79",operacao:"SMG09"},
+        {placa:"TCW9I17",operacao:"SMG09"},
+        {placa:"TCW6J16",operacao:"SMG09"},
+        {placa:"TCW6J68",operacao:"SMG09"},
+        {placa:"TCZ2A32",operacao:"SMG09"},
+        {placa:"TCY2E33",operacao:"SMG09"},
+        {placa:"TCW6J08",operacao:"SMG09"},
+        {placa:"TCW6J18",operacao:"SMG09"},
+        {placa:"TCW9I19",operacao:"SMG09"},
+        {placa:"TCW6J56",operacao:"SMG09"},
+        {placa:"TCX5J78",operacao:"SMG09"},
+        {placa:"TCW9I22",operacao:"SMG09"},
+        {placa:"TCX5J81",operacao:"SMG09"},
+        {placa:"TCX5J82",operacao:"SMG09"},
+        {placa:"TCY0B93",operacao:"SMG09"},
+        {placa:"TCW6J63",operacao:"SMG09"},
+        {placa:"TCW6J67",operacao:"SMG09"},
+        {placa:"TCX5J80",operacao:"SMG09"},
+        {placa:"TCW6J71",operacao:"SMG09"},
+        {placa:"TCW9I18",operacao:"SMG09"},
+        {placa:"TCY0B90",operacao:"SMG09"},
+        {placa:"TCW6J15",operacao:"SMG15"},
+        {placa:"TCW6J46",operacao:"SMG15"},
+        {placa:"TCW6J64",operacao:"SMG15"},
+        {placa:"TCW6J52",operacao:"SMG15"},
+        {placa:"TCW6J48",operacao:"SMG15"},
+        {placa:"TCW6J50",operacao:"SMG15"},
+        {placa:"TCW6J66",operacao:"SMG15"},
+        {placa:"TCW6J26",operacao:"SMG15"},
+        {placa:"TCW6J36",operacao:"SMG15"},
+        {placa:"TCW6J41",operacao:"SMG01"},
+        {placa:"TCZ2A24",operacao:"SMG15"},
+        {placa:"TCW6J35",operacao:"SMG15"},
+        {placa:"TCW6H81",operacao:"SMG15"},
+        {placa:"TCZ2A22",operacao:"SMG15"},
+        {placa:"TCW6J53",operacao:"SMG15"},
+        {placa:"TCW6J58",operacao:"SMG15"},
+        {placa:"TCW6J44",operacao:"SMG15"},
+        {placa:"TCW6J27",operacao:"SMG15"},
+        {placa:"TCW6J14",operacao:"SMG15"},
+        {placa:"TCW6J57",operacao:"SMG15"},
+        {placa:"TCZ2A20",operacao:"SMG15"},
+        {placa:"TCW6J65",operacao:"SMG15"},
+        {placa:"TCW6J43",operacao:"SMG15"},
+        {placa:"TCW6J34",operacao:"SMG08"},
+        {placa:"TCW6J61",operacao:"SMG15"},
+        {placa:"TCW6J09",operacao:"SMG08"},
+        {placa:"TCZ2A31",operacao:"SMG08"},
+        {placa:"TCW6J51",operacao:"SMG08"},
+        {placa:"TCW6J25",operacao:"SMG08"},
+        {placa:"TCW6J49",operacao:"SMG08"},
+        {placa:"TCW6J45",operacao:"SMG08"},
+        {placa:"TCZ2A30",operacao:"SMG01"},
+        {placa:"TCW6J70",operacao:"SMG01"},
+        {placa:"TCW6J39",operacao:"SMG08"},
+        {placa:"TDE6A46",operacao:"SMG08"},
+        {placa:"TCW6J31",operacao:"SMG08"},
+        {placa:"TDA9I33",operacao:"SMG08"},
+        {placa:"TCZ2A29",operacao:"SMG01"},
+        {placa:"TCW6J20",operacao:"SMG08"},
+        {placa:"TDA0F20",operacao:"SMG08"},
+        {placa:"TCZ2A18",operacao:"SMG01"},
+        {placa:"TCW6J32",operacao:"SMG08"},
+        {placa:"TCZ2A26",operacao:"SMG01"},
+        {placa:"TCZ2A37",operacao:"SMG08"},
+        {placa:"TCW6J13",operacao:"SMG01"},
+        {placa:"TCZ2A33",operacao:"SMG01"},
+        {placa:"TCW6I62",operacao:"SMG15"},
+        {placa:"TCW6J29",operacao:"SMG01"},
+        {placa:"TCW6J10",operacao:"SMG01"},
+        {placa:"TCW6J28",operacao:"SMG01"},
+        {placa:"TDE6A50",operacao:"SMG08"},
+        {placa:"TCW6J21",operacao:"SMG08"},
+        {placa:"TCW6J12",operacao:"SMG01"},
+        {placa:"TCW6J59",operacao:"SMG08"},
+        {placa:"TCW6J23",operacao:"SMG15"},
+        {placa:"TDA0F19",operacao:"SMG08"},
+        {placa:"TCW6J17",operacao:"SMG08"},
+        {placa:"TCW6I61",operacao:"SMG01"},
+        {placa:"TCW6J60",operacao:"SMG01"},
+        {placa:"TDE6A42",operacao:"SMG08"},
+        {placa:"TCW6J24",operacao:"SMG01"},
+        {placa:"TDE6A49",operacao:"SMG08"},
+        {placa:"TCW6J07",operacao:"SMG08"},
+        {placa:"TCW6J37",operacao:"SMG01"},
+        {placa:"TCZ2A16",operacao:"SMG01"},
+        {placa:"TCY0B92",operacao:"SMG01"},
+        {placa:"TCY0B91",operacao:"SMG01"},
+        {placa:"TCZ2A11",operacao:"SMG08"},
+        {placa:"TCW6J19",operacao:"SMG01"},
+        {placa:"TCW6J62",operacao:"SMG01"},
+        {placa:"TCW6J40",operacao:"SMG01"},
+        {placa:"TCW6J42",operacao:"SMG01"},
+        {placa:"TCZ2A12",operacao:"SMG01"},
+        {placa:"TCW6J11",operacao:"SMG08"},
+        {placa:"TCZ2A34",operacao:"SMG01"},
+        {placa:"TDS7I16",operacao:"SMG09"},
+        {placa:"TEP6E40",operacao:"SMG09"}
+    ];
+
+    /* ====== ELEMENTOS ====== */
+    const placaSelect   = document.getElementById("placaSelect");
+    const filtroInput   = document.getElementById("filtroPlaca");
+    const filtroOperacao = document.getElementById("filtroOperacao");
+    const infoResultado = document.getElementById("infoResultado");
+    const filialInput   = document.getElementById("filial");
+
+    const mesFiltroAderencia = document.getElementById("mesFiltroAderencia");
+    const tbodyAderencia      = document.getElementById("tbodyAderencia");
+
+    const mesFiltroAcoes = document.getElementById("mesFiltroAcoes");
+    const tbodyAcoesPlacas = document.getElementById("tbodyAcoesPlacas");
+    const tbodyAcoesDetalhes = document.getElementById("tbodyAcoesDetalhes");
+    const tituloDetalheAcoes = document.getElementById("tituloDetalheAcoes");
+    const tabelaAcoesDetalhes = document.getElementById("tabelaAcoesDetalhes");
+
+    // array de inspeções salvas
+    const inspecoes = [];
+
+    /* ====== FUNÇÕES DE PLACA ====== */
+    function carregarPlacas(lista) {
+        placaSelect.innerHTML = "";
+
+        if (lista.length === 0) {
+            const opt = document.createElement("option");
+            opt.textContent = "Nenhuma placa encontrada";
+            opt.value = "";
+            placaSelect.appendChild(opt);
+            infoResultado.textContent = "0 placas encontradas.";
+            filialInput.value = "";
+            return;
+        }
+
+        lista.forEach(obj => {
+            let opt = document.createElement("option");
+            opt.value = obj.placa;
+            opt.textContent = obj.placa + " - " + obj.operacao;
+            opt.dataset.operacao = obj.operacao;
+            placaSelect.appendChild(opt);
+        });
+
+        placaSelect.selectedIndex = 0;
+        atualizarOperacaoPorPlaca();
+
+        infoResultado.textContent =
+            lista.length + " placa(s) encontrada(s). Meta: inspecionar todas pelo menos 1x/mês.";
+    }
+
+    function filtrarPlaca() {
+        const termoPlaca = filtroInput.value.toUpperCase().trim();
+        const opFiltro   = filtroOperacao.value;
+
+        const filtradas = basePlacas.filter(obj => {
+            const matchPlaca = obj.placa.includes(termoPlaca);
+            const matchOp = opFiltro ? obj.operacao === opFiltro : true;
+            return matchPlaca && matchOp;
+        });
+
+        carregarPlacas(filtradas);
+    }
+
+    function limparFiltro() {
+        filtroInput.value = "";
+        filtroOperacao.value = "";
+        carregarPlacas(basePlacas);
+    }
+
+    function atualizarOperacaoPorPlaca() {
+        const placaSelecionada = placaSelect.value;
+        const obj = basePlacas.find(p => p.placa === placaSelecionada);
+        filialInput.value = obj ? obj.operacao : "";
+    }
+
+    placaSelect.addEventListener("change", atualizarOperacaoPorPlaca);
+
+    /* ====== REGRAS DE AÇÃO (PNEU) ====== */
+    function calcularAcao(pressao, sulco) {
+        let mensagens = [];
+
+        if (!isNaN(pressao)) {
+            if (pressao < 30) {
+                mensagens.push("Pressão abaixo de 30 psi: calibrar imediatamente.");
+            } else if (pressao > 38) {
+                mensagens.push("Pressão acima de 38 psi: ajustar para faixa recomendada.");
+            }
+        }
+
+        if (!isNaN(sulco)) {
+            if (sulco < 2.5) {
+                mensagens.push("Sulco menor que 2,5 mm: remover pneu imediatamente.");
+            }
+        }
+
+        return mensagens.join(" ");
+    }
+
+    function avaliarPneu(card) {
+        const pressaoInput = card.querySelector(".pressao-input");
+        const sulcoInput   = card.querySelector(".sulco-input");
+        const acaoDiv      = card.querySelector(".acao-pneu");
+
+        const pressao = parseFloat((pressaoInput.value || "").replace(",", "."));
+        const sulco   = parseFloat((sulcoInput.value || "").replace(",", "."));
+
+        const textoAcao = calcularAcao(pressao, sulco);
+
+        if (textoAcao) {
+            acaoDiv.textContent = textoAcao;
+            acaoDiv.classList.add("alerta");
+        } else {
+            acaoDiv.textContent = "Sem ação imediata (dentro dos limites definidos).";
+            acaoDiv.classList.remove("alerta");
+        }
+    }
+
+    document.querySelectorAll(".pneu-card").forEach(card => {
+        const pressaoInput = card.querySelector(".pressao-input");
+        const sulcoInput   = card.querySelector(".sulco-input");
+
+        if (pressaoInput) {
+            pressaoInput.addEventListener("input", () => avaliarPneu(card));
+        }
+        if (sulcoInput) {
+            sulcoInput.addEventListener("input", () => avaliarPneu(card));
+        }
+
+        avaliarPneu(card); // estado inicial
+    });
+
+    /* ====== REGRAS DE EIXO: DESEMPARELHAMENTO / DESGASTE ====== */
+    function aplicarRegrasDesemparelhamentoEDesgaste(pneus) {
+        function aplicaEixo(pos1, pos2, nomeEixo) {
+            const p1 = pneus.find(p => p.posicao === pos1);
+            const p2 = pneus.find(p => p.posicao === pos2);
+            if (!p1 || !p2) return;
+
+            // Pneu desemparelhado (marca/modelo diferentes)
+            if (p1.marca && p2.marca && (
+                p1.marca !== p2.marca ||
+                (p1.modelo && p2.modelo && p1.modelo !== p2.modelo)
+            )) {
+                const msg = `Pneu desemparelhado (marcas/modelos diferentes no eixo ${nomeEixo}).`;
+                p1.acao = (p1.acao ? p1.acao + " " : "") + msg;
+                p2.acao = (p2.acao ? p2.acao + " " : "") + msg;
+            }
+
+            // Desgaste irregular (diferença de sulco > 2,5 mm)
+            if (p1.sulco !== null && p2.sulco !== null &&
+                Math.abs(p1.sulco - p2.sulco) > 2.5) {
+                const msg = `Desgaste irregular (diferença de sulco acima de 2,5 mm no eixo ${nomeEixo}).`;
+                p1.acao = (p1.acao ? p1.acao + " " : "") + msg;
+                p2.acao = (p2.acao ? p2.acao + " " : "") + msg;
+            }
+        }
+
+        // Eixo dianteiro: DE / DD
+        aplicaEixo("DE", "DD", "dianteiro");
+        // Eixo traseiro: TE / TD
+        aplicaEixo("TE", "TD", "traseiro");
+    }
+
+    /* ====== ENVIO DE E-MAIL COM AÇÕES ====== */
+    function enviarEmailAcoes(inspecao) {
+        const pneusComAcao = inspecao.pneus.filter(p => p.acao);
+        if (!pneusComAcao.length || !EMAIL_RESPONSAVEIS) return;
+
+        const assunto = `Ações corretivas - inspeção de pneus ${inspecao.placa} (${inspecao.data})`;
+
+        let texto = `Placa: ${inspecao.placa}\n` +
+                    `Operação: ${inspecao.operacao}\n` +
+                    `Data: ${inspecao.data}\n\n` +
+                    `Ações necessárias:\n`;
+
+        pneusComAcao.forEach(p => {
+            texto += `- Posição: ${p.posicao} | Marca: ${p.marca || "-"} | Modelo: ${p.modelo || "-"} | ` +
+                     `Pressão: ${p.pressao !== null ? p.pressao + " psi" : "-"} | ` +
+                     `Sulco: ${p.sulco !== null ? p.sulco + " mm" : "-"}\n  -> ${p.acao}\n\n`;
+        });
+
+        const mailtoLink = `mailto:${encodeURIComponent(EMAIL_RESPONSAVEIS)}` +
+                           `?subject=${encodeURIComponent(assunto)}` +
+                           `&body=${encodeURIComponent(texto)}`;
+
+        window.open(mailtoLink, "_blank");
+    }
+
+    /* ====== SALVAR INSPEÇÃO (COM VALIDAÇÕES, KM e OUTROS) ====== */
+    function salvarInspecao() {
+        const placa = placaSelect.value;
+        const operacao = filialInput.value;
+        const dataStr  = document.getElementById("data").value;
+        const kmAtualInput = document.getElementById("kmAtual");
+        const kmAtualVal = parseInt((kmAtualInput.value || "").toString().replace(/\s/g, ""), 10);
+
+        if (!placa || !operacao || !dataStr) {
+            alert("Preencha pelo menos: placa, operação e data para salvar a inspeção.");
+            return;
+        }
+
+        if (isNaN(kmAtualVal)) {
+            alert("Informe o KM Atual corretamente (número).");
+            return;
+        }
+
+        // Verifica último KM salvo para essa placa (se houver)
+        const inspecoesDaPlaca = inspecoes.filter(i => i.placa === placa && typeof i.kmAtual === "number");
+        if (inspecoesDaPlaca.length) {
+            // pegar maior km já registrado (suporte a registros fora de ordem)
+            const kmMax = Math.max(...inspecoesDaPlaca.map(i => i.kmAtual));
+            if (kmAtualVal < kmMax) {
+                alert(`KM inválido: o KM atual (${kmAtualVal}) é inferior ao último KM registrado para esta placa (${kmMax}). Corrija antes de salvar.`);
+                return;
+            }
+        }
+
+        const anoMes = dataStr.slice(0, 7); // YYYY-MM
+
+        const pneus = [];
+        // validações OUTROS (se necessário) dentro do loop e coleta dos dados
+        const cards = Array.from(document.querySelectorAll(".pneu-card"));
+        for (const card of cards) {
+            const posicao      = card.dataset.pneu;
+            const pressaoInput = card.querySelector(".pressao-input");
+            const sulcoInput   = card.querySelector(".sulco-input");
+            const marcaSel     = card.querySelector(".marca-select");
+            const modeloSel    = card.querySelector(".modelo-select");
+            const marcaOutroInput = card.querySelector(".marca-outro");
+            const modeloOutroInput = card.querySelector(".modelo-outro");
+
+            const pressao = parseFloat((pressaoInput.value || "").replace(",", "."));
+            const sulco   = parseFloat((sulcoInput.value || "").replace(",", "."));
+            const acaoBase = calcularAcao(pressao, sulco);
+
+            // determinar marca/modelo finais (considerando campos OUTROS)
+            let marcaFinal = null;
+            let modeloFinal = null;
+
+            if (marcaSel) {
+                if (marcaSel.value === "OUTROS") {
+                    if (!marcaOutroInput || !marcaOutroInput.value.trim()) {
+                        alert(`Informe a Marca (campo "Marca (se OUTROS)") para a posição ${posicao}.`);
+                        return;
+                    }
+                    marcaFinal = marcaOutroInput.value.trim();
+                } else {
+                    marcaFinal = marcaSel.value ? marcaSel.value : null;
+                }
+            }
+
+            if (modeloSel) {
+                if (modeloSel.value === "OUTROS") {
+                    if (!modeloOutroInput || !modeloOutroInput.value.trim()) {
+                        alert(`Informe o Modelo (campo "Modelo (se OUTROS)") para a posição ${posicao}.`);
+                        return;
+                    }
+                    modeloFinal = modeloOutroInput.value.trim();
+                } else {
+                    modeloFinal = modeloSel.value ? modeloSel.value : null;
+                }
+            }
+
+            pneus.push({
+                posicao,
+                marca:  marcaFinal,
+                modelo: modeloFinal,
+                pressao: isNaN(pressao) ? null : pressao,
+                sulco:   isNaN(sulco)   ? null : sulco,
+                acao:    acaoBase || null
+            });
+        }
+
+        // aplica regras de eixo (desemparelhado / desgaste)
+        aplicarRegrasDesemparelhamentoEDesgaste(pneus);
+
+        const inspecao = {
+            placa,
+            operacao,
+            data: dataStr,
+            anoMes,
+            kmAtual: kmAtualVal,
+            obsGerais: document.getElementById("obsGerais").value || "",
+            pneus
+        };
+
+        inspecoes.push(inspecao);
+
+        alert("Inspeção salva com sucesso!");
+
+        // Atualiza dashboards
+        atualizarTabelaAderencia();
+        atualizarTabelaAcoes();
+
+        // Envia e-mail com ações (se houver)
+        enviarEmailAcoes(inspecao);
+    }
+
+    /* ====== EXPORTAR CSV (formato plano para Power BI) ====== */
+    function exportarCSV() {
+        if (!inspecoes.length) {
+            alert("Não há inspeções salvas para exportar.");
+            return;
+        }
+
+        // Cabeçalho: campos gerais + para cada posição: marca, modelo, pressao, sulco, acao
+        const posicoes = ["DE", "DD", "TE", "TD", "ESTEPE"];
+        const header = [
+            "placa","operacao","data","anoMes","kmAtual","obsGerais"
+        ];
+
+        posicoes.forEach(p => {
+            header.push(`${p}_marca`, `${p}_modelo`, `${p}_pressao`, `${p}_sulco`, `${p}_acao`);
+        });
+
+        const rows = inspecoes.map(ins => {
+            const row = [
+                ins.placa,
+                ins.operacao,
+                ins.data,
+                ins.anoMes,
+                ins.kmAtual,
+                ins.obsGerais ? ins.obsGerais.replace(/\r?\n/g, " ") : ""
+            ];
+            // mapear pneus por posição
+            posicoes.forEach(pos => {
+                const pneu = ins.pneus.find(p => p.posicao === pos) || {};
+                row.push(
+                    pneu.marca !== undefined && pneu.marca !== null ? pneu.marca : "",
+                    pneu.modelo !== undefined && pneu.modelo !== null ? pneu.modelo : "",
+                    pneu.pressao !== undefined && pneu.pressao !== null ? pneu.pressao : "",
+                    pneu.sulco !== undefined && pneu.sulco !== null ? pneu.sulco : "",
+                    pneu.acao !== undefined && pneu.acao !== null ? pneu.acao.replace(/\r?\n/g," ") : ""
+                );
+            });
+            return row;
+        });
+
+        // construir CSV (tratando vírgulas e aspas)
+        function csvEscape(val) {
+            if (val === null || val === undefined) return "";
+            const s = String(val);
+            if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        let csv = header.map(csvEscape).join(",") + "\n";
+        rows.forEach(r => {
+            csv += r.map(csvEscape).join(",") + "\n";
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const now = new Date();
+        const ts = now.toISOString().slice(0,19).replace(/[:T]/g,"-");
+        a.download = `inspecoes_pneus_${ts}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    /* ====== DASHBOARD ADERÊNCIA POR OPERAÇÃO ====== */
+    function atualizarTabelaAderencia() {
+        const mes = mesFiltroAderencia.value; // YYYY-MM
+        tbodyAderencia.innerHTML = "";
+
+        if (!mes) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = '<td colspan="4" class="texto-centro">Selecione um mês para calcular a aderência.</td>';
+            tbodyAderencia.appendChild(tr);
+            return;
+        }
+
+        // total de placas por operação
+        const ops = [...new Set(basePlacas.map(p => p.operacao))];
+        const totalPorOp = {};
+        ops.forEach(op => {
+            totalPorOp[op] = basePlacas.filter(p => p.operacao === op).length;
+        });
+
+        // placas inspecionadas no mês por operação
+        const placasInspecionadasPorOp = {};
+        inspecoes
+            .filter(i => i.anoMes === mes)
+            .forEach(i => {
+                if (!placasInspecionadasPorOp[i.operacao]) {
+                    placasInspecionadasPorOp[i.operacao] = new Set();
+                }
+                placasInspecionadasPorOp[i.operacao].add(i.placa);
+            });
+
+        let temDados = false;
+        let aderenciasArray = [];
+        let totalInspecionadasGeral = 0;
+        const totalBaseGeral = basePlacas.length;
+
+        ops.forEach(op => {
+            const total = totalPorOp[op] || 0;
+            const setPlacas = placasInspecionadasPorOp[op] || new Set();
+            const inspecionadas = setPlacas.size;
+            const aderenciaValor = total > 0 ? (inspecionadas / total) * 100 : 0;
+            const aderenciaStr = total > 0 ? aderenciaValor.toFixed(1) : "0.0";
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${op}</td>
+                <td>${total}</td>
+                <td>${inspecionadas}</td>
+                <td>${aderenciaStr}%</td>
+            `;
+            tbodyAderencia.appendChild(tr);
+            temDados = true;
+
+            aderenciasArray.push(aderenciaValor);
+            totalInspecionadasGeral += inspecionadas;
+        });
+
+        if (!temDados) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = '<td colspan="4" class="texto-centro">Nenhuma inspeção lançada para o mês selecionado.</td>';
+            tbodyAderencia.appendChild(tr);
+        }
+
+        // Atualiza gráficos
+        atualizarGraficosAderencia(totalBaseGeral, totalInspecionadasGeral, ops, aderenciasArray);
+    }
+
+    /* ====== TABELAS AÇÕES NECESSÁRIAS (RESUMO + DETALHE) ====== */
+    function mostrarDetalhesPlacaAcoes(placa, acoesMes) {
+        const detalhes = acoesMes.filter(a => a.placa === placa);
+        tbodyAcoesDetalhes.innerHTML = "";
+
+        detalhes.forEach(a => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${a.data}</td>
+                <td>${a.placa}</td>
+                <td>${a.operacao}</td>
+                <td>${a.posicao}</td>
+                <td>${a.pressao !== null ? a.pressao : ""}</td>
+                <td>${a.sulco   !== null ? a.sulco   : ""}</td>
+                <td>${a.acao}</td>
+            `;
+            tbodyAcoesDetalhes.appendChild(tr);
+        });
+
+        tituloDetalheAcoes.textContent = "Manutenções necessárias – Placa " + placa;
+        tituloDetalheAcoes.style.display = "block";
+        tabelaAcoesDetalhes.style.display = "table";
+    }
+
+    function atualizarTabelaAcoes() {
+        const mes = mesFiltroAcoes.value; // YYYY-MM
+        tbodyAcoesPlacas.innerHTML = "";
+        tbodyAcoesDetalhes.innerHTML = "";
+        tituloDetalheAcoes.style.display = "none";
+        tabelaAcoesDetalhes.style.display = "none";
+
+        if (!mes) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = '<td colspan="3" class="texto-centro">Selecione um mês para listar as ações necessárias.</td>';
+            tbodyAcoesPlacas.appendChild(tr);
+            return;
+        }
+
+        // Monta lista de ações do mês
+        const acoesMes = [];
+        inspecoes
+            .filter(i => i.anoMes === mes)
+            .forEach(i => {
+                i.pneus.forEach(p => {
+                    if (p.acao) {
+                        acoesMes.push({
+                            data: i.data,
+                            placa: i.placa,
+                            operacao: i.operacao,
+                            posicao: p.posicao,
+                            pressao: p.pressao,
+                            sulco: p.sulco,
+                            acao: p.acao
+                        });
+                    }
+                });
+            });
+
+        if (!acoesMes.length) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = '<td colspan="3" class="texto-centro">Nenhuma ação necessária para o mês selecionado.</td>';
+            tbodyAcoesPlacas.appendChild(tr);
+            return;
+        }
+
+        // Agrupa por placa
+        const porPlaca = {};
+        acoesMes.forEach(reg => {
+            if (!porPlaca[reg.placa]) {
+                porPlaca[reg.placa] = { operacao: reg.operacao, qtd: 0 };
+            }
+            porPlaca[reg.placa].qtd++;
+        });
+
+        Object.keys(porPlaca).forEach(placa => {
+            const info = porPlaca[placa];
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${placa}</td>
+                <td>${info.operacao}</td>
+                <td>${info.qtd}</td>
+            `;
+            tr.style.cursor = "pointer";
+            tr.addEventListener("click", () => mostrarDetalhesPlacaAcoes(placa, acoesMes));
+            tbodyAcoesPlacas.appendChild(tr);
+        });
+
+        // Opcional: já mostrar detalhes da primeira placa
+        const primeiraPlaca = Object.keys(porPlaca)[0];
+        if (primeiraPlaca) {
+            mostrarDetalhesPlacaAcoes(primeiraPlaca, acoesMes);
+        }
+    }
+
+    /* ====== INICIALIZAÇÃO ====== */
+    function inicializarMesesPadrao() {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+        const anoMes = `${ano}-${mes}`;
+        mesFiltroAderencia.value = anoMes;
+        mesFiltroAcoes.value = anoMes;
+    }
+
+    // Carrega todas as placas, configura combos de pneus e define mês atual
+    carregarPlacas(basePlacas);
+    configurarCombosPneus();
+    inicializarMesesPadrao();
+</script>
+
+</body>
+</html>
